@@ -118,12 +118,7 @@ Matriz de testes das 40 camadas (evidência, N/A ou GAP nomeado):
   actions fixadas por SHA com lockfile. Ver [`SECURITY.md`](SECURITY.md) e
   [`THREAT-MODEL.md`](THREAT-MODEL.md).
 
-> **Canary token (A49):** pendente de plantio — a criação em
-> canarytokens.org foi tentada uma vez em 16/12/2026 e não devolveu URL
-> utilizável neste ambiente; nenhuma URL foi inventada. A trava
-> `.github/workflows/canary-trava.yml` falha até a URL https real constar
-> aqui e no `THREAT-MODEL.md` (memo `oitenta-kwh-readme`). Exceção declarada,
-> não escondida.
+- **Canary token (A49) plantado em 16/12/2026:** https://eqiv55pgeqataplv09ukt4hj7.canarytokens.com/ — tripwire de detecção (web bug, memo conforme o repositório); se alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca acessada por nós; a trava `canary-trava` confere a presença aqui e no THREAT-MODEL sem acessar a URL.
 
 ## Fontes (consultadas em 16/12/2026)
 

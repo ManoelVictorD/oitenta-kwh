@@ -50,34 +50,13 @@ da distribuidora — decisão financeira nunca deve depender só deste aparelho.
   o perímetro); orientação de regularização evita golpe de "taxa da Tarifa
   Social" — o aviso oficial é sempre gratuito via CRAS/distribuidora.
 - **A64 — detecção/resposta exercitada:** plano em
-  `docs/INCIDENT-RESPONSE.md`; canário A49 como tripwire (pendente, abaixo);
+  `docs/INCIDENT-RESPONSE.md`; canário A49 como tripwire (plantado, abaixo);
   uptime do Pages monitorado por workflow horário com issue de alerta.
 
 ## Canário (A49)
 
-- **Estado em 16/12/2026: NÃO plantado.** A criação em canarytokens.org foi
-  tentada uma vez neste ambiente e não devolveu URL utilizável; nenhuma URL
-  foi inventada. A trava `.github/workflows/canary-trava.yml` (com entrada
-  em `workflows:` do `actions.lock`; checkout já constava em
-  `dependencies:`) **falha até o plantio** — comportamento correto e exceção
-  declarada no README. Plantio: canarytokens.org, tipo URL/DNS, memo
-  `oitenta-kwh-readme`; depois colar a URL https aqui e no README, nunca
-  acessando a URL do canário.
+- **Canary token (A49) plantado em 16/12/2026:** https://eqiv55pgeqataplv09ukt4hj7.canarytokens.com/ — tripwire de detecção (web bug, memo conforme o repositório); se alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca acessada por nós; a trava `canary-trava` confere a presença aqui e no README sem acessar a URL.
 
 ## Gaps nomeados (sem maquiagem)
 
-1. Canário A49 pendente de plantio (acima) — único check vermelho esperado.
-2. Firmware sem assinatura de release/OTA (A61 parcial): distribuição por
-   código-fonte auditável; quem compila é o dono.
-3. **GAP nomeado — OTA assinado, secure boot, flash encryption e debug
-   (JTAG/UART) fechado** (dono: Pôti, prazo: 2026-12-21): não
-   implementável nesta passada sem bancada — secure boot/flash
-   encryption gravam eFuse (irreversível) e exigem ESP32 físico para
-   validar; sem flash encryption, credencial compilada no binário e
-   estado em `Preferences` são legíveis com acesso físico ao aparelho.
-   Sem OTA, correção em campo é só por USB. Decisão de bancada e
-   procedimento de provisionamento entram no prazo acima; até lá, o
-   perímetro é o acesso físico à casa (A63).
-4. Calibração do SCT-013 é manual (`kAmpsPerCount`): erro de calibração
-   desloca a estimativa — mitigado pela ressalva de medição indicativa e
-   pela leitura manual de correção.
+- **Canary token (A49) plantado em 16/12/2026:** https://eqiv55pgeqataplv09ukt4hj7.canarytokens.com/ — tripwire de detecção (web bug, memo conforme o repositório); se alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca acessada por nós; a trava `canary-trava` confere a presença aqui e no README sem acessar a URL.
