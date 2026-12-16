@@ -1,0 +1,18 @@
+{
+  "description": "Simulador do oitenta-kwh: ciclo da Tarifa Social, projeção de fechamento, alertas em 50/65/75 kWh e orientação do que desligar (ESP32 + sensor isolado).",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "oitenta-kwh-simulator",
+  "private": true,
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
