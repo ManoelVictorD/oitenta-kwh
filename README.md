@@ -99,11 +99,18 @@ firmware/    ESP32 (PlatformIO/Arduino) + testes nativos Unity da mesma lógica
 docs/        arquitetura, fiação, matriz de testes, resposta a incidente
 ```
 
+Matriz de testes das 40 camadas (evidência, N/A ou GAP nomeado):
+[`docs/MATRIZ-TESTES.md`](docs/MATRIZ-TESTES.md).
+
 ## Privacidade e segurança
 
 - **Nenhum dado pessoal**: a telemetria carrega só kWh do ciclo, dia do ciclo
-  e potência instantânea. Nada sai da rede de casa (webhook só aceita
-  endereço local; MQTT é o broker da sua rede).
+  e potência instantânea. Nada sai da rede de casa: o webhook só aceita
+  endereço local conferido por parsing real da URL (domínio disfarçado e
+  `localhost@outro` são recusados) e assina o corpo com HMAC-SHA256 quando
+  `ALERT_WEBHOOK_SECRET` está configurado; o MQTT em claro só aceita broker
+  local, e broker fora de casa exige TLS na porta 8883 com CA configurada
+  (`MQTT_TLS`/`MQTT_CA_CERT` em `secrets.h`, fail-closed sem CA).
 - Painel estático com CSP via meta, frame-buster, console silencioso (A39)
   verificado em CI, zero requisições a terceiros.
 - CI completo: testes, lint, build, firmware ESP32 + Unity, Gitleaks,

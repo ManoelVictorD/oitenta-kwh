@@ -14,11 +14,15 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <PubSubClient.h>
 #include <Preferences.h>
+#include <mbedtls/md.h>
 
+#include "local_url.h"
 #include "meter.h"
+#include "monotonic.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -29,7 +33,16 @@
 #define MQTT_PORT 1883
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
+// MQTT_TLS 1 = TLS (porta 8883) com MQTT_CA_CERT obrigatório
+// (fail-closed: sem CA, não conecta). Sem TLS, o broker precisa
+// ser local (IP privado/localhost/*.local) — trava no firmware.
+#define MQTT_TLS 0
+#define MQTT_CA_CERT ""
 #define ALERT_WEBHOOK_URL ""
+// Segredo do webhook: se configurado, todo POST leva
+// X-Oitenta-Signature: sha256=<HMAC-SHA256 do corpo> e nada sai
+// sem assinatura (fail-closed). O receptor confere o HMAC.
+#define ALERT_WEBHOOK_SECRET ""
 #define DEVICE_NAME "casa"
 #define MAINS_VOLTAGE 127
 #define PULSES_PER_KWH 1000
@@ -54,7 +67,12 @@ constexpr double kAmpsPerCount = 0.02;    // calibrar: SCT-013-030 + burden
 oitentakwh::CycleMeter meter(30);
 Preferences prefs;
 WiFiClient wifi_client;
+WiFiClientSecure wifi_client_secure;
 PubSubClient mqtt(wifi_client);
+bool mqtt_blocked = false;  // config recusada (TLS sem CA / broker público em claro)
+uint64_t last_mqtt_attempt_ms = 0;
+uint32_t mqtt_backoff_ms = 5000;
+oitentakwh::MonotonicClock monotonic;
 
 volatile uint32_t pulse_count = 0;
 uint64_t last_sample_ms = 0;
@@ -65,14 +83,25 @@ bool button_was_down = false;
 
 void IRAM_ATTR OnPulse() { ++pulse_count; }
 
-bool IsLocalUrl(const char* url) {
-  // Webhook só para a rede de casa: nada sai para a internet.
-  String u(url);
-  return u.startsWith("http://192.168.") || u.startsWith("http://10.") ||
-         u.startsWith("http://172.16.") || u.startsWith("http://172.17.") ||
-         u.startsWith("http://172.18.") || u.startsWith("http://172.19.") ||
-         u.startsWith("http://172.2") || u.startsWith("http://172.30.") ||
-         u.startsWith("http://172.31.") || u.startsWith("http://localhost");
+// HMAC-SHA256 do corpo do webhook (hex). false = não assinar =
+// não enviar quando há segredo configurado (fail-closed).
+bool WebhookSignature(const String& payload, String* out_hex) {
+  uint8_t mac[32];
+  const mbedtls_md_info_t* info =
+      mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+  if (info == nullptr) return false;
+  const int rc = mbedtls_md_hmac(
+      info, reinterpret_cast<const uint8_t*>(ALERT_WEBHOOK_SECRET),
+      strlen(ALERT_WEBHOOK_SECRET),
+      reinterpret_cast<const uint8_t*>(payload.c_str()), payload.length(),
+      mac);
+  if (rc != 0) return false;
+  char hex[65];
+  for (int i = 0; i < 32; ++i) {
+    snprintf(hex + i * 2, 3, "%02x", mac[i]);
+  }
+  *out_hex = String(hex);
+  return true;
 }
 
 void SaveState() {
@@ -144,11 +173,20 @@ void Publish(double watts_now, uint8_t crossed_mask) {
       mqtt.publish("oitenta-kwh/alerta", payload.c_str());
     }
   }
-  if (crossed_mask != 0 && strlen(ALERT_WEBHOOK_URL) > 0 && IsLocalUrl(ALERT_WEBHOOK_URL)) {
+  if (crossed_mask != 0 && strlen(ALERT_WEBHOOK_URL) > 0 &&
+      oitentakwh::IsLocalUrl(ALERT_WEBHOOK_URL)) {
+    String signature;
+    const bool secret_set = strlen(ALERT_WEBHOOK_SECRET) > 0;
+    // Fail-closed: segredo configurado e assinatura impossível =
+    // webhook não sai sem assinatura.
+    if (secret_set && !WebhookSignature(payload, &signature)) return;
     HTTPClient http;
     http.setTimeout(3000);
     if (http.begin(ALERT_WEBHOOK_URL)) {
       http.addHeader("Content-Type", "application/json");
+      if (secret_set) {
+        http.addHeader("X-Oitenta-Signature", String("sha256=") + signature);
+      }
       http.POST(payload);
       http.end();
     }
@@ -170,17 +208,42 @@ void ConnectNetwork() {
   if (strlen(WIFI_SSID) == 0) return;  // modo 100% local
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+#if MQTT_TLS
+  // TLS exige CA para validar o broker: sem CA, não conecta
+  // (nada de setInsecure silencioso). Use MQTT_PORT 8883.
+  if (strlen(MQTT_CA_CERT) == 0) {
+    mqtt_blocked = true;
+    return;
+  }
+  wifi_client_secure.setCACert(MQTT_CA_CERT);
+  mqtt.setClient(wifi_client_secure);
+#else
+  // Em claro, só broker da rede de casa: usuário/senha e consumo
+  // não atravessam a internet sem TLS (trava, não promessa).
+  if (!oitentakwh::IsLocalHost(MQTT_BROKER)) {
+    mqtt_blocked = true;
+    return;
+  }
+#endif
   mqtt.setServer(MQTT_BROKER, MQTT_PORT);
 }
 
-void EnsureMqtt() {
-  if (WiFi.status() != WL_CONNECTED || mqtt.connected()) return;
-  const String client_id = String("oitenta-kwh-") + DEVICE_NAME;
-  if (strlen(MQTT_USER) > 0) {
-    mqtt.connect(client_id.c_str(), MQTT_USER, MQTT_PASSWORD);
-  } else {
-    mqtt.connect(client_id.c_str());
+void EnsureMqtt(uint64_t now_ms) {
+  if (mqtt_blocked || WiFi.status() != WL_CONNECTED || mqtt.connected()) {
+    return;
   }
+  // Backoff: broker fora do ar não vira tentativa a cada volta do
+  // loop (connect bloqueante travaria a amostragem).
+  if (now_ms - last_mqtt_attempt_ms < mqtt_backoff_ms) return;
+  last_mqtt_attempt_ms = now_ms;
+  const String client_id = String("oitenta-kwh-") + DEVICE_NAME;
+  const bool ok = strlen(MQTT_USER) > 0
+                      ? mqtt.connect(client_id.c_str(), MQTT_USER,
+                                     MQTT_PASSWORD)
+                      : mqtt.connect(client_id.c_str());
+  mqtt_backoff_ms = ok ? 5000
+                       : (mqtt_backoff_ms < 300000 ? mqtt_backoff_ms * 2
+                                                   : 300000);
 }
 
 }  // namespace
@@ -197,13 +260,15 @@ void setup() {
   RestoreState();
   UpdateLeds();
   ConnectNetwork();
-  last_sample_ms = millis();
-  day_anchor_ms = millis();
+  const uint64_t now = monotonic.Update(millis());
+  last_sample_ms = now;
+  day_anchor_ms = now;
 }
 
 void loop() {
-  const uint64_t now = millis();
-  EnsureMqtt();
+  // Monotônico de 64 bits: millis() cru vira aos ~49,7 dias.
+  const uint64_t now = monotonic.Update(millis());
+  EnsureMqtt(now);
   mqtt.loop();
 
   // Botão segurado por 3 s: vira o ciclo (leitura nova da distribuidora).

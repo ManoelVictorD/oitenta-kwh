@@ -14,7 +14,7 @@ da distribuidora — decisão financeira nunca deve depender só deste aparelho.
 | T2 | Dependência comprometida (npm/PlatformIO/Actions) | lockfiles, `npm audit`, Socket Firewall, Dependabot cooldown 7d, actions por SHA + `actions.lock`, dependency review |
 | T3 | XSS / injeção no painel | zero `innerHTML` com dado não escapado (escape em todo texto dinâmico), CSP `default-src 'self'`, sem dependência externa |
 | T4 | Clickjacking do painel | frame-buster em `main.ts` (Pages não permite `frame-ancestors` por header) |
-| T5 | Telemetria vazando para fora de casa | webhook só aceita endereço local (checagem no firmware), MQTT é broker do usuário, payload sem dado pessoal |
+| T5 | Telemetria vazando para fora de casa / alerta forjado na LAN | webhook só aceita endereço local por parsing real de URL/host (`local_url.h`: recusa `192.168.evil`, `localhost@evil`, 172 fora de 16–31) e assina o corpo com HMAC-SHA256 quando `ALERT_WEBHOOK_SECRET` está configurado (fail-closed: sem assinatura, não sai); MQTT em claro só aceita broker local, fora de casa exige TLS 8883 com CA (`MQTT_TLS`/`MQTT_CA_CERT`, fail-closed sem CA); payload sem dado pessoal |
 | T6 | Payload de telemetria hostil quebrando o painel | parser com teto de tamanho, tipos validados, valores clampados, fuzz em CI |
 | T7 | Leitura absurda do sensor (ruído, ADC saturado) | saneamento com teto físico, amostras inválidas contadas e descartadas, ruído < 5 W zerado |
 | T8 | Choque elétrico na instalação | sensor isolado (SCT-013/pulso óptico), proibição explícita de ligação direta, guia de fiação com aviso |
@@ -42,7 +42,10 @@ da distribuidora — decisão financeira nunca deve depender só deste aparelho.
   assinada de firmware é gap nomeado (distribuição é via código-fonte).
 - **A62 — superfície IoT:** trilha própria — sensor isolado, rede local,
   sem porta aberta no ESP32, sem OTA, sem nuvem. Firmware atualizado por
-  cabo USB pelo dono.
+  cabo USB pelo dono. MQTT: TLS 8883 configurável com CA obrigatória ou
+  broker local em claro (trava no firmware); webhook local com HMAC
+  opcional fail-closed. Secure boot, flash encryption, debug fechado e
+  OTA assinado são GAP nomeado abaixo — não silenciados.
 - **A63 — humano/físico:** botão físico vira o ciclo (acesso físico à casa é
   o perímetro); orientação de regularização evita golpe de "taxa da Tarifa
   Social" — o aviso oficial é sempre gratuito via CRAS/distribuidora.
@@ -66,6 +69,15 @@ da distribuidora — decisão financeira nunca deve depender só deste aparelho.
 1. Canário A49 pendente de plantio (acima) — único check vermelho esperado.
 2. Firmware sem assinatura de release/OTA (A61 parcial): distribuição por
    código-fonte auditável; quem compila é o dono.
-3. Calibração do SCT-013 é manual (`kAmpsPerCount`): erro de calibração
+3. **GAP nomeado — OTA assinado, secure boot, flash encryption e debug
+   (JTAG/UART) fechado** (dono: Pôti, prazo: 2026-12-21): não
+   implementável nesta passada sem bancada — secure boot/flash
+   encryption gravam eFuse (irreversível) e exigem ESP32 físico para
+   validar; sem flash encryption, credencial compilada no binário e
+   estado em `Preferences` são legíveis com acesso físico ao aparelho.
+   Sem OTA, correção em campo é só por USB. Decisão de bancada e
+   procedimento de provisionamento entram no prazo acima; até lá, o
+   perímetro é o acesso físico à casa (A63).
+4. Calibração do SCT-013 é manual (`kAmpsPerCount`): erro de calibração
    desloca a estimativa — mitigado pela ressalva de medição indicativa e
    pela leitura manual de correção.
