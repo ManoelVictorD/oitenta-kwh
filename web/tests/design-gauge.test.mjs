@@ -1,3 +1,4 @@
+/* global console, URL */
 /** Regressão 16/12/2026: barra-pílula desproporcional e rótulo do
  * limite cortado ("75 8" em vez de 80). */
 import { readFileSync } from 'node:fs';
