@@ -60,3 +60,6 @@ da distribuidora — decisão financeira nunca deve depender só deste aparelho.
 ## Gaps nomeados (sem maquiagem)
 
 - **Canary token (A49) plantado em 16/12/2026:** https://eqiv55pgeqataplv09ukt4hj7.canarytokens.com/ — tripwire de detecção (web bug, memo conforme o repositório); se alguém acessar, o alerta chega ao e-mail do mantenedor. Nunca acessada por nós; a trava `canary-trava` confere a presença aqui e no README sem acessar a URL.
+## Canário A49
+
+Canary token (web bug) A49 plantado em 16/12/2026 — tripwire de detecção: https://canarytokens.com/tags/2n2bgt4vlmo3w61tloclvzgea/post.jsp (URL nunca acessada pela manutenção; o workflow `canary-trava.yml` confere a presença nos dois arquivos e falha se ela sumir em silêncio).
