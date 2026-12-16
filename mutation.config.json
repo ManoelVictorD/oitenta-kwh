@@ -1,0 +1,47 @@
+{
+  "score_break": 100,
+  "mutantes": [
+    {
+      "nome": "limite-gratuito-80",
+      "arquivo": "simulator/src/cycle.ts",
+      "de": "export const FREE_LIMIT_KWH = 80;",
+      "para": "export const FREE_LIMIT_KWH = 81;",
+      "comando": [
+        "npm",
+        "--prefix",
+        "simulator",
+        "test",
+        "--",
+        "src/elevacao-onda3.test.ts"
+      ]
+    },
+    {
+      "nome": "nivel-perigo-75",
+      "arquivo": "simulator/src/cycle.ts",
+      "de": "if (v >= 75) return \"perigo\";",
+      "para": "if (v > 75) return \"perigo\";",
+      "comando": [
+        "npm",
+        "--prefix",
+        "simulator",
+        "test",
+        "--",
+        "src/elevacao-onda3.test.ts"
+      ]
+    },
+    {
+      "nome": "restante-negativo",
+      "arquivo": "simulator/src/cycle.ts",
+      "de": "return Math.max(0, FREE_LIMIT_KWH - sanitizeKwh(kwh));",
+      "para": "return FREE_LIMIT_KWH - sanitizeKwh(kwh);",
+      "comando": [
+        "npm",
+        "--prefix",
+        "simulator",
+        "test",
+        "--",
+        "src/elevacao-onda3.test.ts"
+      ]
+    }
+  ]
+}

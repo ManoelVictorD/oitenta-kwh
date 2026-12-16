@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`elevação onda 3 > snapshot do ciclo 1`] = `
+{
+  "limite": 80,
+  "nivel75": "perigo",
+  "nivel80": "estourou",
+  "pct40": 50,
+  "projecao": 80,
+  "restante90": 0,
+}
+`;

@@ -53,3 +53,19 @@ firmware ESP32 (lógica pura + bancada).
 Nota fora das camadas: canário A49 pendente de plantio — a trava
 `canary-trava.yml` é estrita e falha até a URL https estar no
 README e no THREAT-MODEL (declarado, sem maquiagem).
+
+## Elevação onda 3 (16/12/2026) — evidência executável (não-visual)
+
+| Camada | Ferramenta real + comando | Resultado medido |
+|---|---|---|
+| Coverage | @vitest/coverage-v8, `vitest run --coverage` no CI, thresholds ratchet linhas 95, statements 92, funções 95, branches 83 | linhas 95,5% / statements 92,3% / funções 95,6% / branches 84,0% (simulador host) |
+| Mutação | `scripts/mutation-check.mjs` + `mutation.config.json` (3 mutantes, score_break 100, restauração por hash) no CI | 3/3 mortos, score 100% |
+| Performance | p95 do motor em teste de elevação (orçamento 100ms) | dentro do orçamento |
+| Snapshot | snapshot Vitest versionado (`__snapshots__/elevacao-onda3.test.ts.snap`) | verde |
+| innerHTML seguro (A88) | interpolações escapadas com esc() conferidas; teste trava atribuição com interpolação sem escape na linha | escape provado, sem refazer à toa |
+| Firmware/host | `pio test -e native` + build ESP32 já no CI; HIL físico N/A sem hardware neste ambiente | verde no CI |
+| Frescor | N/A — sem dado externo versionado | superfície inexistente |
+
+Axe/visual/monolito com mudança de interface: **aguardando** — pausa de design de 16/12/2026; nenhuma mudança visual/interface nesta onda. Os GAPs dessas camadas seguem nomeados acima, sem alegação de fechamento.
+Os demais GAPs nomeados acima seguem abertos com dono/prazo (regra 23);
+nada aqui declara o repositório impecável.
