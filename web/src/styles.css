@@ -49,8 +49,8 @@ h1::after { content: "."; color: var(--leaf); }
 .gauge-fill.lvl-atencao { fill: var(--amber); }
 .gauge-fill.lvl-cuidado { fill: var(--orange); }
 .gauge-fill.lvl-perigo, .gauge-fill.lvl-estourou { fill: var(--red); }
-.mark { stroke: var(--muted); stroke-width: 0.5; }
-.mark-text { fill: var(--muted); font-size: 4.2px; }
+.mark { stroke: var(--muted); stroke-width: 1.6; }
+.mark-text { fill: var(--muted); font-size: 15px; font-weight: 700; }
 .history-chart .mark-text { font-size: 7px; }
 .bar-ok { fill: var(--leaf); }
 .bar-over { fill: var(--red); }

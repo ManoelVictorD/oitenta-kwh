@@ -59,16 +59,20 @@ function usageItems(): UsageItem[] {
 }
 
 function gaugeSvg(kwh: number): string {
+  // viewBox largo (640) para a barra não virar pílula gigante no desktop
+  // e os rótulos 50/65/75/80 caberem inteiros (16/12/2026).
   const pct = Math.min(100, percentOfLimit(kwh));
   const marks = [50, 65, 75, 80]
     .map((m) => {
-      const x = (m / FREE_LIMIT_KWH) * 100;
-      return `<line x1="${x}" y1="6" x2="${x}" y2="30" class="mark"/><text x="${x}" y="46" text-anchor="middle" class="mark-text">${m}</text>`;
+      const x = (m / FREE_LIMIT_KWH) * 640;
+      const anchor = m === 80 ? "end" : "middle";
+      const tx = m === 80 ? 638 : x;
+      return `<line x1="${x}" y1="22" x2="${x}" y2="66" class="mark"/><text x="${tx}" y="86" text-anchor="${anchor}" class="mark-text">${m}</text>`;
     })
     .join("");
-  return `<svg viewBox="0 0 100 52" class="gauge" role="img" aria-label="Consumo do ciclo: ${esc(formatKwh(kwh))} de 80 kWh gratuitos">
-    <rect x="0" y="10" width="100" height="16" rx="8" class="gauge-track"/>
-    <rect x="0" y="10" width="${pct.toFixed(1)}" height="16" rx="8" class="gauge-fill lvl-${engine.snapshot().level}"/>
+  return `<svg viewBox="0 0 640 96" class="gauge" role="img" aria-label="Consumo do ciclo: ${esc(formatKwh(kwh))} de 80 kWh gratuitos">
+    <rect x="0" y="28" width="640" height="34" rx="17" class="gauge-track"/>
+    <rect x="0" y="28" width="${((pct / 100) * 640).toFixed(1)}" height="34" rx="17" class="gauge-fill lvl-${engine.snapshot().level}"/>
     ${marks}</svg>`;
 }
 
