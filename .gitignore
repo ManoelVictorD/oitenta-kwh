@@ -39,3 +39,5 @@ Thumbs.db
 *.tsbuildinfo
 qa-visual-actual/
 web/qa-visual-actual/
+web/qa-visual-actual/
+*.tsbuildinfo
