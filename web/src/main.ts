@@ -139,6 +139,7 @@ function render(): void {
         <button class="ghost" id="manual-apply" type="button">Aplicar</button>
       </span>
     </label>
+    <p class="alert" role="alert" data-estado="erro" id="manual-erro" hidden></p>
     <div class="alerts" aria-live="polite">
       ${alerts.length ? alerts.map((a) => `<p class="alert">${esc(a)}</p>`).join("") : `<p class="hint">Os alertas de 50, 65 e 75 kWh aparecem aqui — no aparelho real, também no LED, no buzzer e no celular.</p>`}
     </div>
@@ -167,7 +168,7 @@ function render(): void {
       <li><strong>${esc(g.appliance.name)}</strong> — ${esc(formatKwh(g.kwhPerCycle))} por ciclo.
       Cortar metade do uso economiza ${esc(formatKwh(g.savingIfHalvedKwh))}.
       <span class="hint">${esc(g.appliance.tip)}</span></li>`).join("")}</ol>`
-    : `<p class="hint">Nenhum aparelho em uso no simulador.</p>`}
+    : `<p class="hint" data-estado="vazio">Nenhum aparelho em uso no simulador. Informe as horas por dia de um aparelho acima para ver a orientação.</p>`}
   </section>
 
   <section class="panel two-col" aria-labelledby="hist-titulo">
@@ -228,14 +229,22 @@ function wire(): void {
   document.getElementById("manual-apply")?.addEventListener("click", () => {
     const input = document.getElementById("manual-kwh") as HTMLInputElement | null;
     const value = Number(input?.value);
-    if (!Number.isFinite(value) || value < 0) return;
+    if (!Number.isFinite(value) || value < 0 || value > 300) {
+      const erro = document.getElementById("manual-erro");
+      if (erro) {
+        erro.textContent = "Erro: informe a leitura do medidor entre 0 e 300 kWh no ciclo.";
+        erro.hidden = false;
+      }
+      input?.focus();
+      return;
+    }
     const s = engine.snapshot();
     engine = new SimulatorEngine(s.cycleDays, value, s.elapsedDays);
     alerts = [];
     render();
   });
   document.querySelectorAll<HTMLInputElement>("input[data-appliance]").forEach((input) => {
-    input.addEventListener("change", () => {
+    input.addEventListener("input", () => {
       const id = input.dataset.appliance;
       if (!id) return;
       const hours = Math.min(24, Math.max(0, Number(input.value) || 0));

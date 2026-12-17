@@ -36,3 +36,14 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | AUD-01 Design/personalidade | PASSA | Motivo próprio (medidor de energia com barra proporcional) na folha de contato 06; vizinhos nomeados em `docs/DESIGN.md` com diferenciação de motivo/composição/cabeçalho; sem hero gradiente genérico nem emoji-iconografia como estrutura. |
 | AUD-03 UX/responsivo | PASSA | Roteiro nos 3 viewports (carga, foco de teclado, rolagem e retorno): desktop: HTTP 200, 18 elementos interativos, foco de teclado em BUTTON:Simular 7 dias, overflow 0px, erros de console 0; tablet: HTTP 200, 18 elementos interativos, foco de teclado em BUTTON:Simular 7 dias, overflow 0px, erros de console 0; mobile: HTTP 200, 18 elementos interativos, foco de teclado em BUTTON:Simular 7 dias, overflow 0px, erros de console 0. Captura pós-correção: desktop: overflow 0px, erros de console 0; tablet: overflow 0px, erros de console 0; mobile: overflow 0px, erros de console 0. |
 | AUD-08 Arsenal aplicado | PASSA | Cadeia referência→decisão→evidência em `docs/DESIGN.md` (baseline A92–A106, WCAG 2.2 AA, material do domínio; dashboard genérico rejeitado com motivo). |
+
+## Matriz de cobertura e estudo aplicado — fechamento 17/12/2026 (A107–A109)
+
+| Item | Contemplado | Inserido agora |
+|---|---|---|
+| Design/QA visual 3 viewports (1440/768/390), axe critical/serious, console-zero, regressão visual com baseline versionada | identidade e personalidade do domínio preservadas | `scripts/qa-visual.mjs` + job `qa-visual` no CI reprovando overflow/axe/console/diff; screenshots olhados desktop/tablet/mobile |
+| Estados carregando/vazio/erro | vazio/erro do domínio onde já existiam | skeleton carregando real (role=status) + vazio/erro com próxima ação/recuperação, exercitados no navegador pelo qa-visual |
+| Higiene de código (A107) | eslint + tsc typecheck (web/simulator), sem monolito >800 | TODO órfão e monolito >800 conferidos nesta passada (nenhum sem dono/justificativa) |
+| Testes antecipatórios (A109) | suíte existente preservada | metamórfico (mais horas nunca reduz consumo), golden (80 kWh = teto) e combinatorial (aparelhos × horas) em simulator/src/antecipatorios.test.ts |
+
+Cadeia referência→decisão→evidência: referência — arsenal IoT/embarcado (lvgl/lvgl UI embarcada com identidade — arsenal 17/12, ESP-09) + série densa em canvas (tradingview/lightweight-charts avaliado; gauge/histórico SVG próprios bastam) + arquétipo medidor de luz (mocasus/unprompted), tokens (style-dictionary/terrazzo), tipografia com prova (beautiful-web-type); mapa/K8s/SSO N/A superfície inexistente; watchlist sem licença não usada; decisão — medidor/gauge verde-creme preservado; skeleton, vazio do guia e erro de leitura manual com recuperação (antes silencioso); evidência — qa-visual 3 viewports (axe, overflow, console-zero, estados) em web/, screenshots olhados, baselines web/tests/visual-baselines/.

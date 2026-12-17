@@ -1,0 +1,74 @@
+{
+  "dir": "dist",
+  "base": "/",
+  "toolsDir": ".",
+  "entry": "index.html",
+  "baselineDir": "tests/visual-baselines",
+  "maxDiffRatio": 0.045,
+  "settleMs": 900,
+  "esperarTexto": "Seu ciclo agora",
+  "estados": {
+    "bloquear": [
+      "assets/[^/]+\\.js"
+    ],
+    "vazio": {
+      "acoes": [
+        {
+          "preencher": [
+            "input[data-appliance=\"geladeira\"]",
+            "0"
+          ]
+        },
+        {
+          "preencher": [
+            "input[data-appliance=\"chuveiro\"]",
+            "0"
+          ]
+        },
+        {
+          "preencher": [
+            "input[data-appliance=\"tv\"]",
+            "0"
+          ]
+        },
+        {
+          "preencher": [
+            "input[data-appliance=\"ventilador\"]",
+            "0"
+          ]
+        },
+        {
+          "preencher": [
+            "input[data-appliance=\"lampada-led\"]",
+            "0"
+          ]
+        },
+        {
+          "preencher": [
+            "input[data-appliance=\"maquina-lavar\"]",
+            "0"
+          ]
+        },
+        {
+          "tecla": "Tab"
+        }
+      ],
+      "esperarTexto": "Nenhum aparelho em uso"
+    },
+    "erro": {
+      "acoes": [
+        {
+          "preencher": [
+            "#manual-kwh",
+            "999"
+          ]
+        },
+        {
+          "clicar": "#manual-apply"
+        }
+      ],
+      "esperarTexto": "Erro: informe a leitura"
+    }
+  },
+  "nota": "fechamento 17/12/2026: baselines 1440/768/390 conferidas visualmente; teto diff 4,5% cross-env; axe critical/serious e console-zero reprovam"
+}

@@ -7,7 +7,7 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["src/**/*.ts", "scripts/**/*.mjs"],
+    files: ["src/**/*.ts", "scripts/**/*.mjs", "tests/estados-ui.test.mjs"],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
     },
