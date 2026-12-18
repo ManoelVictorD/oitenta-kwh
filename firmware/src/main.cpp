@@ -21,6 +21,7 @@
 #include <mbedtls/md.h>
 
 #include "local_url.h"
+#include "mqtt_guard.h"
 #include "meter.h"
 #include "monotonic.h"
 
@@ -30,14 +31,16 @@
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
 #define MQTT_BROKER "192.168.0.100"
-#define MQTT_PORT 1883
+#define MQTT_PORT 8883
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
-// MQTT_TLS 1 = TLS (porta 8883) com MQTT_CA_CERT obrigatório
-// (fail-closed: sem CA, não conecta). Sem TLS, o broker precisa
-// ser local (IP privado/localhost/*.local) — trava no firmware.
-#define MQTT_TLS 0
+// Padrão seguro (ESP-09): MQTT_TLS 1 = TLS (porta 8883) com
+// MQTT_CA_CERT e credencial obrigatórios (fail-closed: sem CA ou sem
+// credencial, não conecta). Texto claro 1883 só na bancada local
+// explícita (MQTT_BENCH_PLAINTEXT_LOCAL 1, sem credencial/comando).
+#define MQTT_TLS 1
 #define MQTT_CA_CERT ""
+#define MQTT_BENCH_PLAINTEXT_LOCAL 0
 #define ALERT_WEBHOOK_URL ""
 // Segredo do webhook: se configurado, todo POST leva
 // X-Oitenta-Signature: sha256=<HMAC-SHA256 do corpo> e nada sai
@@ -46,6 +49,18 @@
 #define DEVICE_NAME "casa"
 #define MAINS_VOLTAGE 127
 #define PULSES_PER_KWH 1000
+#endif
+
+// secrets.h antigo (sem os campos novos): o padrão é SEGURO (TLS
+// ligado); sem CA/credencial o MQTT é recusado e o alerta local segue.
+#ifndef MQTT_TLS
+#define MQTT_TLS 1
+#endif
+#ifndef MQTT_CA_CERT
+#define MQTT_CA_CERT ""
+#endif
+#ifndef MQTT_BENCH_PLAINTEXT_LOCAL
+#define MQTT_BENCH_PLAINTEXT_LOCAL 0
 #endif
 
 namespace {
@@ -69,7 +84,7 @@ Preferences prefs;
 WiFiClient wifi_client;
 WiFiClientSecure wifi_client_secure;
 PubSubClient mqtt(wifi_client);
-bool mqtt_blocked = false;  // config recusada (TLS sem CA / broker público em claro)
+bool mqtt_blocked = false;  // config recusada (padrão seguro ESP-09: sem CA/credencial = sem MQTT)
 uint64_t last_mqtt_attempt_ms = 0;
 uint32_t mqtt_backoff_ms = 5000;
 oitentakwh::MonotonicClock monotonic;
@@ -208,23 +223,29 @@ void ConnectNetwork() {
   if (strlen(WIFI_SSID) == 0) return;  // modo 100% local
   WiFi.mode(WIFI_STA);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-#if MQTT_TLS
-  // TLS exige CA para validar o broker: sem CA, não conecta
-  // (nada de setInsecure silencioso). Use MQTT_PORT 8883.
-  if (strlen(MQTT_CA_CERT) == 0) {
+  // Padrão seguro (ESP-09): TLS 8883 com CA + credencial, fail-closed.
+  // Bancada em claro explícita: broker local, sem credencial/comando.
+  const oitentakwh::MqttTransport transport =
+      oitentakwh::MqttTransportDecision(
+          MQTT_TLS != 0, MQTT_BENCH_PLAINTEXT_LOCAL != 0,
+          strlen(MQTT_CA_CERT) > 0, strlen(MQTT_USER) > 0,
+          strlen(MQTT_PASSWORD) > 0, oitentakwh::IsLocalHost(MQTT_BROKER),
+          MQTT_PORT);
+  if (transport == oitentakwh::MqttTransport::kRefused) {
     mqtt_blocked = true;
+    Serial.println(
+        "oitenta-kwh: MQTT recusado — padrão seguro é TLS 8883 com "
+        "MQTT_CA_CERT e MQTT_USER/MQTT_PASSWORD (sem setInsecure).");
     return;
   }
-  wifi_client_secure.setCACert(MQTT_CA_CERT);
-  mqtt.setClient(wifi_client_secure);
-#else
-  // Em claro, só broker da rede de casa: usuário/senha e consumo
-  // não atravessam a internet sem TLS (trava, não promessa).
-  if (!oitentakwh::IsLocalHost(MQTT_BROKER)) {
-    mqtt_blocked = true;
-    return;
+  if (transport == oitentakwh::MqttTransport::kTls) {
+    wifi_client_secure.setCACert(MQTT_CA_CERT);
+    mqtt.setClient(wifi_client_secure);
+  } else {
+    Serial.println(
+        "oitenta-kwh: BANCADA MQTT em texto claro (1883, sem "
+        "credencial/comando) — modo inseguro, só para teste local.");
   }
-#endif
   mqtt.setServer(MQTT_BROKER, MQTT_PORT);
 }
 
@@ -249,6 +270,7 @@ void EnsureMqtt(uint64_t now_ms) {
 }  // namespace
 
 void setup() {
+  Serial.begin(115200);  // log de recusa de configuração (sem segredo)
   pinMode(kPinLedGreen, OUTPUT);
   pinMode(kPinLedYellow, OUTPUT);
   pinMode(kPinLedRed, OUTPUT);
