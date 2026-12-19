@@ -47,3 +47,9 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 | Testes antecipatórios (A109) | suíte existente preservada | metamórfico (mais horas nunca reduz consumo), golden (80 kWh = teto) e combinatorial (aparelhos × horas) em simulator/src/antecipatorios.test.ts |
 
 Cadeia referência→decisão→evidência: referência — arsenal IoT/embarcado (lvgl/lvgl UI embarcada com identidade — arsenal 17/12, ESP-09) + série densa em canvas (tradingview/lightweight-charts avaliado; gauge/histórico SVG próprios bastam) + arquétipo medidor de luz (mocasus/unprompted), tokens (style-dictionary/terrazzo), tipografia com prova (beautiful-web-type); mapa/K8s/SSO N/A superfície inexistente; watchlist sem licença não usada; decisão — medidor/gauge verde-creme preservado; skeleton, vazio do guia e erro de leitura manual com recuperação (antes silencioso); evidência — qa-visual 3 viewports (axe, overflow, console-zero, estados) em web/, screenshots olhados, baselines web/tests/visual-baselines/.
+
+## Onda G6 2026-12-19 — classes novas (wf-codeql-linguagens, gh-workflows-ativos)
+
+- Causa/correcao: wf-codeql-linguagens: matriz CodeQL com c-cpp, javascript-typescript, python (security-extended, build-mode none, category por linguagem).
+- Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
+- AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
