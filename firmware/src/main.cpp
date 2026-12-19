@@ -19,6 +19,7 @@
 #include <PubSubClient.h>
 #include <Preferences.h>
 #include <mbedtls/md.h>
+#include <esp_task_wdt.h>
 
 #include "local_url.h"
 #include "mqtt_guard.h"
@@ -258,10 +259,16 @@ void EnsureMqtt(uint64_t now_ms) {
   if (now_ms - last_mqtt_attempt_ms < mqtt_backoff_ms) return;
   last_mqtt_attempt_ms = now_ms;
   const String client_id = String("oitenta-kwh-") + DEVICE_NAME;
+  // LWT (ESP-09): queda do aparelho vira "offline" retido no broker;
+  // ao conectar, "online" retido substitui.
   const bool ok = strlen(MQTT_USER) > 0
                       ? mqtt.connect(client_id.c_str(), MQTT_USER,
-                                     MQTT_PASSWORD)
-                      : mqtt.connect(client_id.c_str());
+                                     MQTT_PASSWORD, "oitenta-kwh/status",
+                                     1, true, "offline")
+                      : mqtt.connect(client_id.c_str(),
+                                     "oitenta-kwh/status", 1, true,
+                                     "offline");
+  if (ok) mqtt.publish("oitenta-kwh/status", "online", true);
   mqtt_backoff_ms = ok ? 5000
                        : (mqtt_backoff_ms < 300000 ? mqtt_backoff_ms * 2
                                                    : 300000);
@@ -271,6 +278,10 @@ void EnsureMqtt(uint64_t now_ms) {
 
 void setup() {
   Serial.begin(115200);  // log de recusa de configuração (sem segredo)
+  // Watchdog de tarefa (ESP-09): loop travado por mais de 30 s reinicia
+  // o aparelho em vez de congelar o alerta local em silencio.
+  esp_task_wdt_init(30, true);
+  esp_task_wdt_add(nullptr);
   pinMode(kPinLedGreen, OUTPUT);
   pinMode(kPinLedYellow, OUTPUT);
   pinMode(kPinLedRed, OUTPUT);
@@ -288,6 +299,7 @@ void setup() {
 }
 
 void loop() {
+  esp_task_wdt_reset();
   // Monotônico de 64 bits: millis() cru vira aos ~49,7 dias.
   const uint64_t now = monotonic.Update(millis());
   EnsureMqtt(now);
