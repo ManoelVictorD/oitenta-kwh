@@ -56,8 +56,8 @@ h1::after { content: "."; color: var(--leaf); }
 .bar-over { fill: var(--red); }
 .limit-line { stroke: var(--amber); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .history-chart { width: 100%; max-width: 340px; height: auto; }
-.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
-@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .stats div { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; }
 .stats strong { font-size: 1.3rem; color: var(--leaf); }
 .stats strong.bad { color: var(--red); }
@@ -73,8 +73,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--leaf); outl
 .hint { color: var(--muted); font-size: 0.94rem; }
 .alerts { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
 .alert { margin: 0; border-left: 4px solid var(--orange); background: rgba(217, 93, 0, 0.08); padding: 10px 14px; border-radius: 0 12px 12px 0; font-weight: 600; }
-.appliances { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px 22px; }
-.appliance { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.appliances { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px 22px; }
+.appliance { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.appliance-name { min-width: 0; overflow-wrap: anywhere; }
 .appliance-name small { color: var(--muted); }
 .appliance input { width: 84px; }
 .guide li { margin-bottom: 10px; max-width: 82ch; }
@@ -82,8 +83,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--leaf); outl
 .steps { max-width: 82ch; color: var(--muted); padding-left: 20px; }
 .steps strong { color: var(--ink); }
 .steps li { margin-bottom: 8px; }
-.two-col { display: grid; grid-template-columns: 1fr 1.4fr; gap: 28px; }
-@media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+.two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 28px; }
+@media (max-width: 820px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
 footer { color: var(--muted); margin-top: 30px; font-size: 0.94rem; max-width: 86ch; }
 footer a, .panel a { color: var(--leaf); font-weight: 700; }
 
@@ -95,3 +96,5 @@ footer a, .panel a { color: var(--leaf); font-weight: 700; }
 .estado-carregando-barra{display:block;width:min(420px,80%);height:14px;border-radius:7px;background:currentColor;opacity:.18}
 @keyframes estado-girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.estado-carregando-spinner{animation:none}}
+
+/* AUD-02 21/12/2026: grade de aparelhos minmax(280px,1fr) vazava label.appliance ate 323px em 320px; minimo limitado a 100%. */
