@@ -199,7 +199,7 @@ jobs:
         with:
           python-version: "3.12.16"
       - name: Instalar PlatformIO
-        run: pip install platformio
+        run: pip install platformio==6.2.0
       - name: Testes nativos (Unity — ciclo, marcos e integração)
         working-directory: firmware
         run: pio test -e native

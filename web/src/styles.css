@@ -98,3 +98,25 @@ footer a, .panel a { color: var(--leaf); font-weight: 700; }
 @media (prefers-reduced-motion:reduce){.estado-carregando-spinner{animation:none}}
 
 /* AUD-02 21/12/2026: grade de aparelhos minmax(280px,1fr) vazava label.appliance ate 323px em 320px; minimo limitado a 100%. */
+
+/* Cores forcadas (ESP-16, 2026-12-23): estado, foco e selecao
+   nunca dependem so da paleta propria. Cores do sistema, borda
+   e peso de fonte distinguem cada estado real da interface. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button:disabled { color: GrayText; border-color: GrayText; }
+  input, select, textarea, .field { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText; border: 1px solid CanvasText; }
+  .hero, .panel, .panel-head, .badge, .lvl-badge-tranquilo, .lvl-badge-atencao, .lvl-badge-cuidado, .lvl-badge-perigo, .lvl-badge-estourou { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .lvl-badge-perigo, .lvl-badge-estourou, .lvl-perigo, .lvl-estourou, .alerts, .alert { border: 2px solid Highlight; font-weight: bold; }
+  .warn, .lvl-badge-atencao, .lvl-badge-cuidado, .lvl-atencao, .lvl-cuidado { border: 2px dashed CanvasText; }
+  .bar-ok { border: 1px solid CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
