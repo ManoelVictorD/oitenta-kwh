@@ -109,7 +109,7 @@ function render(): void {
     <h1>Oitenta kWh</h1>
     <p class="sub">Os primeiros <strong>80 kWh do ciclo são gratuitos</strong> para quem tem
     Tarifa Social. O problema: a família só descobre que estourou quando a conta chega.
-    Este painel — e o sensor ESP32 que o acompanha — avisam <strong>antes</strong>:
+    Este painel, e o sensor ESP32 que o acompanha, avisam <strong>antes</strong>:
     em 50, 65 e 75 kWh, com a projeção de fechamento e o que desligar primeiro.</p>
     <p class="warn"><strong>Medição indicativa, não oficial:</strong> quem mede para a conta
     é o medidor da distribuidora. Aqui é um guardião do teto, para você não ser pego de surpresa.</p>
@@ -141,7 +141,7 @@ function render(): void {
     </label>
     <p class="alert" role="alert" data-estado="erro" id="manual-erro" hidden></p>
     <div class="alerts" aria-live="polite">
-      ${alerts.length ? alerts.map((a) => `<p class="alert">${esc(a)}</p>`).join("") : `<p class="hint">Os alertas de 50, 65 e 75 kWh aparecem aqui — no aparelho real, também no LED, no buzzer e no celular.</p>`}
+      ${alerts.length ? alerts.map((a) => `<p class="alert">${esc(a)}</p>`).join("") : `<p class="hint">Os alertas de 50, 65 e 75 kWh aparecem aqui, no aparelho real, também no LED, no buzzer e no celular.</p>`}
     </div>
   </section>
 
@@ -165,7 +165,7 @@ function render(): void {
   <section class="panel" aria-labelledby="guia-titulo">
     <h2 id="guia-titulo">Se apertar, desligue nesta ordem</h2>
     ${guide.length ? `<ol class="guide">${guide.map((g) => `
-      <li><strong>${esc(g.appliance.name)}</strong> — ${esc(formatKwh(g.kwhPerCycle))} por ciclo.
+      <li><strong>${esc(g.appliance.name)}</strong>, ${esc(formatKwh(g.kwhPerCycle))} por ciclo.
       Cortar metade do uso economiza ${esc(formatKwh(g.savingIfHalvedKwh))}.
       <span class="hint">${esc(g.appliance.tip)}</span></li>`).join("")}</ol>`
     : `<p class="hint" data-estado="vazio">Nenhum aparelho em uso no simulador. Informe as horas por dia de um aparelho acima para ver a orientação.</p>`}
@@ -183,7 +183,7 @@ function render(): void {
       <p>Quem tem Tarifa Social com <strong>titularidade ou endereço divergente</strong> do
       CadÚnico/BPC precisa regularizar junto à distribuidora <strong>até 30 de abril de 2027</strong>
       para não perder o benefício (Lei 15.235/2025). Confira se a conta está no nome de quem
-      recebe o benefício e no endereço cadastrado — o CRAS ajuda sem custo.</p>
+      recebe o benefício e no endereço cadastrado, o CRAS ajuda sem custo.</p>
       <h2>Como funciona o aparelho</h2>
       <ol class="steps">
         <li><strong>ESP32 + sensor de corrente</strong> (SCT-013, abraçadeira no fio, sem cortar nada) ou leitura do pulso do medidor.</li>
@@ -197,8 +197,7 @@ function render(): void {
 
   <footer>
     <p>Fontes (consultadas em 16/12/2026): Lei 15.235/2025 (gratuidade dos primeiros
-    80 kWh/mês da Tarifa Social e prazo de regularização até 30/04/2027); ANEEL —
-    bandeira tarifária de dezembro/2026 verde (27/11/2026). Potências de aparelhos são
+    80 kWh/mês da Tarifa Social e prazo de regularização até 30/04/2027); ANEEL, bandeira tarifária de dezembro/2026 verde (27/11/2026). Potências de aparelhos são
     valores típicos de placa. Projeto livre (MIT), sem coleta de dados: tudo roda no seu
     navegador ou na sua rede de casa.</p>
   </footer>`;
