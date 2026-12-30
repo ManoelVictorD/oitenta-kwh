@@ -11,7 +11,7 @@ describe("pares de parâmetros do simulador (A196)", () => {
     const iniciais = [0, 49, 79];
     const potencias = [100, 1500, 5500];
     const minutos = [10, 60, 240];
-    const dominios = [ciclos, iniciais, potencias, minutos];
+    const tamanhos = [ciclos.length, iniciais.length, potencias.length, minutos.length];
     const paresVistos = new Set<string>();
     let casos = 0;
     for (const ciclo of ciclos)
@@ -36,7 +36,7 @@ describe("pares de parâmetros do simulador (A196)", () => {
     let paresEsperados = 0;
     for (let i = 0; i < 4; i++)
       for (let j = i + 1; j < 4; j++)
-        paresEsperados += dominios[i].length * dominios[j].length;
+        paresEsperados += (tamanhos[i] ?? 0) * (tamanhos[j] ?? 0);
     expect(paresVistos.size).toBe(paresEsperados);
     expect(casos).toBe(81);
   });
