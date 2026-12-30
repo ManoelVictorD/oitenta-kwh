@@ -91,3 +91,29 @@ eFuse é irreversível e esta máquina não tem nenhum ESP32 ligado (sem
   física continuam exigindo o aparelho; quando houver, rodar o
   roteiro da seção 2 e os cenários do teste de host no hardware,
   registrando serial e resultado por cenário.
+
+## Período de suporte de segurança declarado (A196, ESP-09)
+
+O aparelho guardião do teto gratuito (ESP32 com sensor isolado,
+firmware em `firmware/` e OTA assinado A/B) tem suporte de
+segurança declarado por no mínimo 5 anos contados da primeira
+entrega de cada aparelho à família, com atualizações de segurança
+do firmware durante todo esse período. A data de fim de suporte de
+cada lote é publicada neste mesmo documento quando o lote é
+entregue, em linguagem direta, sem letra miúda. O período nunca é
+encurtado depois de publicado; prorrogação, se houver, é publicada
+aqui no mesmo lugar e vale para os aparelhos já entregues.
+
+Motivo do prazo: o medidor acompanha a conta de luz da família por
+anos e trocar hardware custa dinheiro de quem menos tem, então o
+suporte cobre vários ciclos de tarifa. Dependência de terceiro
+nomeada: o suporte de segurança do ESP-IDF e do PlatformIO para o
+chip usado; se o fornecedor encerrar o suporte do chip antes dos
+5 anos, o fim antecipado é publicado aqui com o motivo e o plano
+de troca ou de isolamento do aparelho da rede, nunca em silêncio.
+Ao fim do período, o aparelho continua medindo localmente sem
+rede, e o procedimento de desligar Wi-Fi e MQTT fica neste
+documento para a família não ficar com um aparelho exposto sem
+correção. Referências: NCSC, Device security principles for
+manufacturers, diretriz 1.1; ETSI EN 303 645, provisões 5.3-13 e
+5.3-14.

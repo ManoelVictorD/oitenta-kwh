@@ -97,3 +97,24 @@ Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `89a9afeea64aa993422
 ## ESP-01 Produto, passada de 29/12/2026
 
 Base relida no remoto antes da edição: `5c9bfb9829e2` (`5c9bfb9829e2045838deababaa71ecb97aac6724`). Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: teste de porta falsa com funcionalidade candidata específica deste produto, ponto de entrada honesto, hipótese e limiar de decisão definidos antes da exposição, registro do resultado declarado como não executado até a janela rodar e retirada da porta ao fim da janela; e sensibilidade de preço de Van Westendorp com conceito precificado e unidade de cobrança declarados antes da coleta, perfil e amostra alvo como estimativa, as quatro perguntas abertas, critério para resposta inválida fora das curvas, curvas acumuladas e faixa aceitável entre o ponto de barateza marginal e o ponto de encarecimento marginal, com ponto de indiferença e ponto ótimo somente como referência de percepção e decisão cruzada com custo, margem e teste real de compra. Nenhum número, demanda, amostra ou preço inventado como fato; estimativa declarada como estimativa e coleta não executada registrada como tal. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## Passada ESP-08 a ESP-14 de 2026-12-30 (13:30, frente A, práticas A196)
+
+Base relida no remoto antes da edição: `72bd68327721fa76d7c7d0b31fecdad26cdc5550`. ESP-09 PASSA aplicado em `docs/PROVISIONAMENTO-ESP09.md`: período
+mínimo de 5 anos de atualizações de segurança do aparelho ESP32
+contado da entrega, data de fim por lote publicada no mesmo lugar,
+período nunca encurtado, dependência do ESP-IDF nomeada e plano de
+fim de suporte sem rede. ESP-10 PASSA em `docs/SLO.md` com alerta
+de queima em janelas longa e curta confirmando uma à outra.
+ESP-13 PASSA em `PRIVACY.md`: sigilo do consumo da casa mantido
+após o término, com recolhimento de exportações. ESP-14 PASSA em
+`simulator/src/pares-a196.test.ts`, pares de ciclo, consumo
+inicial, potência e minutos com cobertura medida. ESP-08 N/A:
+buscado em código, dependências e empacotamento, não há aplicativo
+desktop entregue para macOS, só firmware, simulador e página.
+ESP-11 N/A: sem rota web ou de API própria que mude estado, a
+superfície é página estática e MQTT do aparelho. ESP-12 N/A:
+buscado no histórico e no SECURITY.md, nenhuma vulnerabilidade
+confirmada própria registrada até esta base; endurecimento de MQTT
+não é vulnerabilidade confirmada.
+Sem declaração de conformidade integral da frota.
