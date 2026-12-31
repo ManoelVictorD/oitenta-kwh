@@ -31,3 +31,14 @@ perdido), tempo até detectar e tempo até rearmar depois da
 recuperação; limiar sem essas quatro medidas revisadas na rotação
 de especialistas é considerado não calibrado. Fonte do método:
 Google SRE Workbook, capítulo 5, Alerting on SLOs.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-31)
+
+Chamar uma pessoa so quando tres condicoes vierem juntas: a pagina
+do guardiao ou o simulador fora do ar para quem confere o teto, uma
+acao concreta disponivel na hora (republicar a pagina, corrigir a
+projecao, reverter a mudanca) e impacto visivel em quem decide o
+consumo da casa naquele dia. Sonda isolada que se recupera sozinha
+abre tarefa de revisao, porque acordar alguem por ruido treina a
+equipe a ignorar o chamado que importa, que e o da familia prestes
+a perder a gratuidade sem aviso.

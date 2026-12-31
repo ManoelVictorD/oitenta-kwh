@@ -118,3 +118,26 @@ buscado no histórico e no SECURITY.md, nenhuma vulnerabilidade
 confirmada própria registrada até esta base; endurecimento de MQTT
 não é vulnerabilidade confirmada.
 Sem declaração de conformidade integral da frota.
+
+## ESP-15 a ESP-21 (2026-12-31)
+
+O dano que este guardiao evita e a familia da Tarifa Social estourar
+os 80 kWh gratuitos sem perceber e receber conta que nao cabe no mes.
+Matriz desta passada, conferida no codigo e nas paginas:
+
+| Pratica | Veredito | Evidencia |
+| --- | --- | --- |
+| ESP-15 imagem responsiva | N/A | busca por img, picture, fundo raster e new Image sem imagem de conteudo; raster e icone e captura de manifesto |
+| ESP-16 titulo por vista | PASSA | web/index.html com titulo proprio do guardiao do teto; vista unica, sem aba |
+| ESP-17 excecao nao ignorada | PASSA | navegacao da QA visual virou aviso nomeado; arquivo ilegivel do check-links justificado no lugar |
+| ESP-18 ambiente documentado | PASSA | .env.example novo com as chaves de OTA e secure boot sem valor; .env ja protegido no .gitignore |
+| ESP-19 revisao de dependencia | PASSA | dependency review so em pull_request, fail-on-severity high, action fixada por SHA |
+| ESP-20 alerta acionavel | PASSA | criterio de chamado proprio em docs/SLO.md, amarrado a pagina e ao simulador |
+| ESP-21 esquema de dados de modelo | N/A | sem treino, inferencia ou biblioteca de modelo; calculo deterministico de consumo |
+
+Chave de assinatura vazando em exemplo seria o fim da confianca no
+firmware: por isso o exemplo nomeia as variaveis e deixa o valor em
+branco, com a origem declarada no comentario. A projecao de consumo
+sai de formula auditavel sobre leitura declarada, nao de modelo
+treinado, e a pagina nao carrega fotografia de conteudo que pedisse
+srcset ou sizes.
